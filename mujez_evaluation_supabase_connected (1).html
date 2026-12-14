@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mujez · Évaluation du résumé de dossier médical</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — premium medical SaaS
+       ============================================================ */
+    :root {
+      --bg: #f0f7f6;
+      --surface: #ffffff;
+      --ink: #0d2a2a;
+      --ink-2: #2b4a4a;
+      --mute: #5d7a7a;
+      --line: #e0ecea;
+      --line-strong: #c5dbd8;
+      --teal: #0c5e5c;
+      --teal-2: #0a4f4d;
+      --teal-soft: #e6f2f0;
+      --teal-glow: rgba(12, 94, 92, 0.15);
+      --danger: #c94a4a;
+      --danger-soft: #fbecec;
+      
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(13, 42, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(13, 42, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(13, 42, 42, 0.08);
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 0% 0%, rgba(12, 94, 92, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(12, 94, 92, 0.08) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' viewBox='0 0 1000 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M-100,200 C100,100 300,300 500,200 C700,100 900,200 1100,100' stroke='%23d0e8e5' stroke-width='1' fill='none' opacity='0.4'/%3E%3Cpath d='M100,600 C300,400 500,600 700,400 C900,200 1100,400 1200,300' stroke='%23d0e8e5' stroke-width='1' fill='none' opacity='0.4'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+    }
+    h1 { font-size: 2.4rem; line-height: 1.15; }
+    h2 { font-size: 1.4rem; }
+    
+    a {
+      color: var(--teal);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* ============================================================
+       MAIN LAYOUT
+       ============================================================ */
+    .main-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 120px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============================================================
+       HEADER & PROGRESS
+       ============================================================ */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-2) 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px var(--teal-glow);
+    }
+    .logo-mark svg { width: 24px; height: 24px; color: #fff; }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1.1;
+    }
+    .brand-tagline {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--mute);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .time-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--teal);
+      box-shadow: var(--shadow-sm);
+    }
+    .time-badge svg { width: 14px; height: 14px; }
+
+    /* Stepper */
+    .stepper-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .step-line {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--line-strong);
+      z-index: 0;
+    }
+    .step-line-fill {
+      height: 100%;
+      width: 25%; /* Step 1 of 4 */
+      background: var(--teal);
+      transition: width 0.4s var(--ease);
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+      width: 60px;
+    }
+    .step-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--mute);
+      transition: all 0.3s var(--ease);
+    }
+    .step-item.active .step-circle {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--teal-soft);
+    }
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--mute);
+    }
+    .step-item.active .step-label { color: var(--teal); }
+
+    .progress-percentage {
+      position: absolute;
+      right: 0;
+      top: -10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* ============================================================
+       PRESENTATION CONTENT — centered layout
+       ============================================================ */
+    .presentation-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 640px;
+      margin: 40px auto 0;
+      padding: 0 8px;
+    }
+
+    .presentation-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      margin-bottom: 26px;
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--teal-soft) 55%, transparent);
+    }
+    .presentation-icon svg { width: 38px; height: 38px; }
+
+    .hero-title {
+      font-size: 2.6rem;
+      color: var(--teal);
+      margin-bottom: 10px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    .hero-subtitle {
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 22px;
+      line-height: 1.35;
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--mute);
+      line-height: 1.7;
+      margin: 0 0 36px;
+    }
+
+    .info-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      box-shadow: var(--shadow-sm);
+    }
+    .pill svg { width: 15px; height: 15px; color: var(--teal); flex: none; }
+
+    /* ============================================================
+       BOTTOM NAVIGATION
+       ============================================================ */
+    .nav-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 100;
+      padding: 16px 24px;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 24px rgba(13, 42, 42, 0.04);
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    button {
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 99px;
+      padding: 12px 26px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.2s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+    .btn-secondary:hover {
+      background: var(--teal-soft);
+    }
+    
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+      box-shadow: 0 2px 8px var(--teal-glow);
+    }
+    .btn-primary:hover {
+      background: var(--teal-2);
+      border-color: var(--teal-2);
+      box-shadow: 0 4px 12px var(--teal-glow);
+    }
+    
+    .err-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--danger-soft);
+      padding: 8px 16px;
+      border-radius: 99px;
+      display: none;
+    }
+    .err-msg:not(:empty) { display: block; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 900px) {
+      .hero-title { font-size: 2rem; }
+      .hero-subtitle { font-size: 1.25rem; }
+    }
+
+    @media (max-width: 600px) {
+      .main-container { padding: 20px 16px 100px; }
+      .stepper-container { display: none; }
+      .presentation-wrap { margin-top: 16px; }
+      .presentation-icon { width: 64px; height: 64px; border-radius: 18px; }
+      .presentation-icon svg { width: 32px; height: 32px; }
+      .hero-title { font-size: 1.8rem; }
+      .hero-subtitle { font-size: 1.15rem; }
+      .hero-desc { font-size: 0.98rem; margin-bottom: 28px; }
+      .nav-inner { flex-direction: column-reverse; gap: 12px; }
+      .nav-inner button { width: 100%; }
+    }
+
+    /* ============================================================
+       ADDED PAGES (same tokens, same components)
+       ============================================================ */
+    .pg-title { font-size: 1.9rem; color: var(--teal); margin-bottom: 6px; }
+    .pg-lead { color: var(--mute); margin: 0 0 24px; font-size: 1.02rem; line-height: 1.6; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 10px; }
+    .brief { display: grid; gap: 16px; width: 100%; }
+    .brief .card { display: flex; gap: 18px; align-items: flex-start; margin: 0; padding: 26px 30px; width: 100%; }
+    .brief-points .card p { font-size: 1.04rem; line-height: 1.7; }
+    .format-table-wrap { width: 100%; overflow: visible; }
+    table.format-table { width: 100%; min-width: 0; table-layout: fixed; font-size: 0.84rem; }
+    .format-table th, .format-table td { padding: 10px 9px; overflow-wrap: anywhere; }
+    .format-table th:nth-child(1) { width: 5%; }
+    .format-table th:nth-child(2) { width: 17%; }
+    .format-table th:nth-child(3) { width: 20%; }
+    .format-table th:nth-child(4) { width: 29%; }
+    .format-table th:nth-child(5) { width: 29%; }
+    .brief .ic { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; }
+    .brief .ic svg { width: 22px; height: 22px; }
+    .brief p { margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
+    .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 0.88rem; }
+    th { background: var(--teal-soft); color: var(--teal); text-align: left; padding: 11px 14px; font-weight: 700; }
+    td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+    td:first-child { font-weight: 600; color: var(--ink); }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .tag.y { background: var(--teal-soft); color: var(--teal); }
+    .tag.n { background: #eef1f1; color: var(--mute); }
+    .rules { margin: 0; padding-left: 20px; color: var(--ink-2); }
+    .rules li { margin-bottom: 8px; }
+    .note { color: var(--mute); font-size: 0.9rem; margin: 4px 2px 0; }
+    .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; width: 100%; }
+    .cmp .card { margin: 0; padding: 26px 28px; min-width: 0; font-size: 0.98rem; line-height: 1.65; }
+    .sum { min-width: 0; }
+    .q { width: 100%; padding: 24px 28px; }
+    .cmp p { margin: 0 0 8px; }
+    .allergy { background: var(--danger-soft); color: var(--danger); font-weight: 700; border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px; }
+    .sum dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; }
+    .sum dt { font-weight: 700; color: var(--teal); }
+    .sum dd { margin: 0; }
+    .up { color: #b36b00; font-weight: 700; }
+    .q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    .q h3 { font-size: 1.02rem; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; letter-spacing: -0.01em; }
+    .q h3 b { flex: none; min-width: 28px; height: 28px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; font-size: 0.8rem; }
+    .hint { color: var(--mute); font-size: 0.88rem; margin: -6px 0 12px 40px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip input { position: absolute; opacity: 0; }
+    .chip span { display: inline-block; padding: 9px 18px; border: 1.5px solid var(--line-strong); border-radius: 99px; cursor: pointer; background: var(--surface); font-weight: 600; font-size: 0.9rem; color: var(--ink-2); min-width: 48px; text-align: center; transition: all 0.2s var(--ease); }
+    .chip span:hover { border-color: var(--teal); }
+    .chip input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 2px 8px var(--teal-glow); }
+    .chip input:focus-visible + span { outline: 3px solid var(--teal-glow); outline-offset: 2px; }
+    textarea, input[type=text] { width: 100%; margin-top: 12px; padding: 11px 14px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
+    input[type=text] { margin-top: 6px; }
+    textarea:focus, input[type=text]:focus { outline: 3px solid var(--teal-glow); border-color: var(--teal); }
+    label.f { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 14px; color: var(--ink-2); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .scale { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--mute); margin-top: 8px; }
+    .ind { padding: 14px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+    .ind:first-of-type { border-top: 0; padding-top: 0; }
+    .ind small { color: var(--mute); }
+    .done { text-align: center; max-width: 560px; margin: 60px auto 0; }
+    .done .presentation-icon { margin: 0 auto 26px; }
+    @media (max-width: 700px) { .cmp, .row { grid-template-columns: 1fr; } .pg-title { font-size: 1.5rem; } }
+
+    /* ============================================================
+       PHONE
+       ============================================================ */
+    .m-prog { display: none; }
+    .mn { display: none; }
+    .opts.stack { flex-direction: column; }
+    .opts.stack .chip span { display: block; text-align: left; }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .main-container { padding: 14px 16px 120px; }
+      .app-header { margin-bottom: 14px; }
+      .logo-mark { width: 38px; height: 38px; border-radius: 10px; }
+      .brand-name { font-size: 1.15rem; }
+      .time-badge { padding: 5px 11px; font-size: 0.78rem; }
+      .m-prog { display: block; margin-bottom: 22px; }
+      .m-prog .t { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--mute); margin-bottom: 7px; }
+      .m-prog .t span:last-child { color: var(--teal); }
+      .m-prog .b { height: 6px; background: var(--line-strong); border-radius: 99px; overflow: hidden; }
+      .m-prog .b i { display: block; height: 100%; width: 0; background: var(--teal); border-radius: 99px; transition: width 0.4s var(--ease); }
+      .pg-title { font-size: 1.45rem; }
+      .pg-lead { font-size: 0.98rem; margin-bottom: 18px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .brief .card { gap: 12px; padding: 16px; }
+      .cmp { grid-template-columns: 1fr; gap: 14px; }
+      .cmp .card { padding: 18px; }
+      .q { padding: 16px; }
+      .format-table-wrap { overflow: visible; }
+      .brief .ic { width: 40px; height: 40px; border-radius: 12px; }
+      .nav-bar { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+      .nav-inner { flex-direction: row; gap: 10px; }
+      .nav-inner button { width: auto; padding: 14px 20px; }
+      #next { flex: 1; }
+      .err-msg { position: fixed; left: 16px; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); text-align: center; border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow-md); }
+      /* tables become cards */
+      .tw { border: 0; background: none; box-shadow: none; overflow: visible; }
+      table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0 !important; }
+      thead { display: none; }
+      tr { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+      td { border: 0; padding: 4px 0; }
+      td.nm { display: none; }
+      .mn { display: inline; color: var(--teal); font-weight: 700; }
+      td[data-l]::before { content: attr(data-l); display: block; font-size: 0.72rem; font-weight: 700; color: var(--mute); margin-bottom: 1px; }
+      td:first-child, td:nth-child(2) { font-size: 1rem; }
+      .sum dl { grid-template-columns: 1fr; gap: 2px; }
+      .sum dd { margin-bottom: 10px; }
+      .q { padding: 16px; border-radius: 16px; }
+      .q h3 { font-size: 1rem; }
+      .hint { margin-left: 0; }
+      .chip span { padding: 12px 16px; }
+      .opts.two, .opts.r5 { display: grid; gap: 8px; }
+      .opts.two { grid-template-columns: 1fr 1fr; }
+      .opts.r5 { grid-template-columns: repeat(5, 1fr); }
+      .opts.two .chip span, .opts.r5 .chip span { display: block; min-width: 0; padding: 13px 0; }
+      textarea, input[type=text] { font-size: 16px; }
+      .hero-title { font-size: 1.8rem; }
+      .done { margin-top: 30px; }
+    }
+
+    /* stepper fix: line runs circle-centre to circle-centre, badge sits above */
+    .stepper-container { margin-top: 40px; }
+    .step-item { width: 64px; }
+    .step-line { left: 32px; right: 32px; }
+    .step-label { font-size: 0.7rem; white-space: nowrap; }
+    .step-item.done .step-circle { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .step-item.done .step-label { color: var(--teal); }
+    .progress-percentage { top: -36px; }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-area">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 17V9.5C4 8.4 4.9 7.5 6 7.5C7.1 7.5 8 8.4 8 9.5V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 13.5H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 17V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 17V11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 17V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Mujez</span>
+          <span class="brand-tagline">AI medical summarizer</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="m-prog"><div class="t"><span id="mlbl"></span><span id="mpct"></span></div><div class="b"><i id="mbar"></i></div></div>
+    <!-- Stepper -->
+    <div class="stepper-container">
+      <div class="step-line"><div class="step-line-fill" id="fill"></div></div>
+      <div class="progress-percentage" id="pct" aria-live="polite">25%</div>
+    </div>
+
+    <!-- Presentation Content (no form, no prototype banner) -->
+    <div id="view"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <button class="btn-secondary" id="back" style="visibility: hidden;">← Précédent</button>
+      <span class="err-msg" id="msg"></span>
+      <button class="btn-primary" id="next">Commencer →</button>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIGURATION SUPABASE ======
+    const CFG = {
+      URL: "https://jzyiaikunwjeobvpmyif.supabase.co",
+      KEY: "sb_publishable_4QF_EU4n6C9covjQwx2gDw_3ZMpaL-z",
+      TABLE: "evaluation_responses"
+    };
+    // =====================================
+
+    const $ = s => document.querySelector(s);
+    const S = { step: 0, d: {} };
+    try {
+      const saved = JSON.parse(localStorage.getItem("mujez_eval") || "{}");
+      if (saved && typeof saved === "object") {
+        if (saved.d && typeof saved.d === "object") S.d = saved.d;
+        if (Number.isInteger(saved.step)) S.step = saved.step;
+        if (typeof saved.localOnly === "boolean") S.localOnly = saved.localOnly;
+      }
+    } catch (e) {}
+    const save = () => {
+      try {
+        localStorage.setItem("mujez_eval", JSON.stringify(S));
+        return true;
+      } catch (e) {
+        console.warn("Impossible de sauvegarder la progression localement.", e);
+        return false;
+      }
+    };
+
+    const opt = (k, arr, multi, cls) => `<div class="opts ${cls || ""}">${arr.map(([v, l]) =>
+      `<label class="chip"><input type="${multi ? "checkbox" : "radio"}" name="${k}" value="${v}" data-k="${k}"><span>${l}</span></label>`).join("")}</div>`;
+    const area = (k, ph) => `<textarea data-k="${k}" rows="2" placeholder="${ph || "Précisez (facultatif)"}"></textarea>`;
+    const Q = (n, t, body, hint) => `<div class="q"><h3><b>${n}</b><span>${t}</span></h3>${hint ? `<p class="hint">${hint}</p>` : ""}${body}</div>`;
+    const yn = k => opt(k, [["oui", "Oui"], ["non", "Non"]], false, "two");
+    const head = (t, l) => `<h1 class="pg-title">${t}</h1><p class="pg-lead">${l}</p>`;
+    const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+    const EXTRACT = [
+      ["Allergies", "Substance, réaction, gravité. Statut global : allergie présente, aucune connue, ou non documentée", "pénicilline (éruption cutanée)", 1],
+      ["Médicaments", "Nom, dose, fréquence, voie. Actif ou arrêté", "ENTRESTO 49/51 mg matin et soir", 1],
+      ["Pathologies", "Libellé. Active, résolue ou suspectée. Date de début", "insuffisance cardiaque (active)", 1],
+      ["Biologie", "Examen, valeur, unité, date, anormal ou non", "NT-proBNP 4200 pg/mL (élevé)", 1],
+      ["Anatomopathologie", "Marqueur ou examen, résultat", "E-cadhérine : positive", 1],
+      ["Antécédents", "Type (chirurgical, familial, mode de vie, obstétrical) et élément", "pacemaker (2019)", 1],
+      ["Fiche patient", "Âge, sexe, poids, tabac, alcool", "Homme, 67 ans", 1],
+      ["Séjour", "Dates, motif, évolution, sortie", "02/03 → 08/03, insuffisance cardiaque décompensée", 1],
+      ["Imagerie et examens", "Type d'examen, conclusion", "échographie cardiaque", 0],
+      ["Symptômes", "Symptôme, durée", "dyspnée depuis 5 jours", 0],
+      ["Suivi", "Contrôle, consultation, date", "consultation à 2 semaines", 0]
+    ];
+    const FORMAT = [
+      ["0", "Bandeau allergie", "Toujours", "Allergie présente : substance (réaction). Aucune connue : « Aucune allergie connue ». Dossier muet : « Allergies non documentées »", "Jamais « aucune allergie » quand le dossier n'en parle pas"],
+      ["1", "Aperçu", "Toujours", "Une ou deux phrases courtes : sexe, âge, motif ou diagnostic principal, et dates et acte principal du séjour s'ils sont connus", "Aucune hypothèse. Si le sexe ou l'âge est inconnu, on l'omet. Un acte du séjour n'est jamais classé en antécédent"],
+      ["2", "Problèmes actifs", "Si renseigné", "3 au maximum, diagnostic principal en premier ; « suspecté » si le dossier le dit ; « et N autres » au-delà", "Les problèmes résolus"],
+      ["3", "Antécédents", "Si renseigné", "3 au maximum : maladies chroniques, chirurgies, tabac, alcool, antécédents familiaux importants ; « et N autres » au-delà", "Les actes du séjour actuel"],
+      ["4", "Traitements actifs", "Toujours", "5 au maximum : nom, dose, fréquence ; entre parenthèses, l'indication ou « remplace X » quand le dossier l'écrit ; « et N autres » au-delà. Alerte sécurité : si le médicament correspond à une allergie notée dans le dossier, « allergie » s'affiche en rouge à côté du médicament (table médicament-allergie)", "Les médicaments arrêtés. Aucun lien deviné"],
+      ["5", "Résultats importants", "Si renseigné", "Biologie anormale : 3 au maximum (valeur, unité, flèche). Anatomopathologie : résultat principal en une ligne", "Les valeurs normales"]
+    ];
+    const RULES = [
+      "Le bandeau allergie et les traitements actifs s'affichent toujours. S'il n'y a rien, on écrit « Rien trouvé dans le dossier », pour que vous sachiez que l'information a été cherchée.",
+      "Les autres rubriques vides sont masquées.",
+      "Un même élément apparaît une seule fois.",
+      "Aucun terme technique interne dans le texte.",
+      "Rien n'est déduit : ce qui n'est pas écrit dans le dossier n'est pas dans le résumé.",
+      "Indication d'un médicament : elle vient du dossier, ou d'une table de correspondance médicament → maladie, utilisée seulement quand les deux figurent dans le dossier. Elle peut donc ne pas être écrite mot pour mot dans le compte rendu.",
+      "Chaque information garde sa source cliquable."
+    ];
+    const IND = [
+      ["ENTRESTO", "insuffisance cardiaque", "« remplace le ramipril » est écrit dans le dossier"],
+      ["apixaban", "fibrillation auriculaire", "vient de la table de correspondance"],
+      ["metformine", "diabète", "vient de la table de correspondance"]
+    ];
+
+    const CASE = `
+    <div class="cmp">
+      <div class="card"><h3>Dossier source</h3>
+        <p><b>Compte rendu d'hospitalisation — Service de cardiologie</b></p>
+        <p>Monsieur X., 67 ans. Hospitalisé du 02/03 au 08/03 pour insuffisance cardiaque décompensée.</p>
+        <p>Antécédents : hypertension artérielle, diabète de type 2, fibrillation auriculaire, pose d'un pacemaker en 2019, tabagisme sevré en 2015.</p>
+        <p>Allergie : pénicilline (éruption cutanée).</p>
+        <p>Évolution : amélioration sous diurétiques par voie intraveineuse, poids de sortie 78 kg.</p>
+        <p>Biologie d'entrée : NT-proBNP 4200 pg/mL (élevé), créatinine 128 µmol/L (élevée), potassium 4,2 mmol/L, HbA1c 7,4 %.</p>
+        <p>Le ramipril est arrêté et remplacé par ENTRESTO.</p>
+        <p>Traitement de sortie : ENTRESTO 49/51 mg matin et soir ; bisoprolol 5 mg le matin ; furosémide 40 mg le matin ; apixaban 5 mg matin et soir ; metformine 1000 mg matin et soir.</p>
+        <p>Contrôle biologique et consultation de suivi dans 2 semaines.</p></div>
+      <div class="card sum"><h3>Résumé au format fixe</h3>
+        <div class="allergy">Allergie : pénicilline (éruption cutanée)</div>
+        <dl>
+          <dt>Aperçu</dt><dd>Homme, 67 ans, hospitalisé du 02/03 au 08/03 pour insuffisance cardiaque décompensée</dd>
+          <dt>Problèmes actifs</dt><dd>Insuffisance cardiaque ; fibrillation auriculaire ; diabète de type 2 ; et 1 autre</dd>
+          <dt>Antécédents</dt><dd>Pacemaker (2019) ; tabagisme sevré (2015)</dd>
+          <dt>Traitements actifs (5)</dt><dd>ENTRESTO 49/51 mg matin et soir (insuffisance cardiaque ; remplace le ramipril) ; bisoprolol 5 mg le matin ; furosémide 40 mg le matin ; apixaban 5 mg matin et soir (fibrillation auriculaire) ; metformine 1000 mg matin et soir (diabète)</dd>
+          <dt>Résultats importants</dt><dd>NT-proBNP 4200 pg/mL <span class="up">↑</span> ; créatinine 128 µmol/L <span class="up">↑</span></dd>
+        </dl></div>
+    </div>`;
+    const CASE_NOTE = `<p class="note">Les indications entre parenthèses ne sont pas écrites dans le compte rendu : elles viennent de la table de correspondance. Seul « remplace le ramipril » est écrit dans le dossier.</p>`;
+
+    const pages = [
+      { ph: 0, html: () => `<div class="presentation-wrap">
+      <div class="presentation-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="13" y2="17"></line>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">Votre avis compte.</h1>
+      <h2 class="hero-subtitle">Aidez-nous à améliorer Mujez.</h2>
+      <p class="hero-desc">Aidez-nous à évaluer la qualité d'un résumé médical généré par notre IA. Le patient est entièrement fictif ; aucune donnée réelle n'est utilisée.</p>
+    </div>`, ok: () => "" },
+
+      { ph: 0, html: () => head("En bref", "Comment fonctionne Mujez, et ce que nous attendons de vous.") + `<div class="brief brief-points">
+        <div class="card"><div class="ic">${ico('<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>')}</div><p>Ce que nous vous demandons : juger un exemple de résumé et nous dire ce qui est faux, ce qui manque et ce que vous voudriez voir en premier.</p></div>
+        <div class="card"><div class="ic">${ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>')}</div><p>Le patient est entièrement fictif ; aucune donnée réelle n'est utilisée.</p></div>
+        <div class="card"><div class="ic">${ico('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')}</div><p>Dans l'application, chaque information du résumé est cliquable et ouvre la phrase exacte du dossier d'où elle vient. Ces liens ne sont pas affichés ici.</p></div>
+      </div><p class="note" style="margin-top:16px">Prototype de la plateforme : <a href="https://mujez-prototype-show.vercel.app/" target="_blank" rel="noopener">mujez-prototype-show.vercel.app</a></p>`, ok: () => "" },
+
+      { ph: 0, html: () => head("1. Ce que le système extrait", "Le système lit les documents du dossier et en extrait les informations ci-dessous. Pour chacune, il garde la phrase exacte du dossier et le document d'origine.") +
+        `<div class="tw"><table><thead><tr><th>Rubrique</th><th>Ce que nous extrayons</th><th>Exemple</th><th>Disponible aujourd'hui</th></tr></thead><tbody>${
+        EXTRACT.map(r => `<tr><td>${r[0]}</td><td data-l="Ce que nous extrayons">${r[1]}</td><td data-l="Exemple">${r[2]}</td><td data-l="Disponible aujourd'hui"><span class="tag ${r[3] ? "y" : "n"}">${r[3] ? "Oui" : "Pas encore"}</span></td></tr>`).join("")}</tbody></table></div>
+        <p class="note">Une information importante pour vous n'est pas dans cette liste ? Dites-le en question 11.</p>`, ok: () => "" },
+
+      { ph: 0, html: () => head("2. Le format fixe du résumé", "Le résumé est court : 6 blocs, toujours dans le même ordre, pour que vous sachiez où regarder. Il est écrit par des règles : rien n'est interprété. Les médicaments arrêtés et le suivi n'y figurent pas ; ils restent dans le dossier source.") +
+        `<div class="tw format-table-wrap"><table class="format-table"><thead><tr><th>N°</th><th>Rubrique</th><th>Affichage</th><th>Ce qu'on écrit</th><th>Ce qu'on n'écrit pas</th></tr></thead><tbody>${
+        FORMAT.map(r => `<tr><td class="nm">${r[0]}</td><td><span class="mn">${r[0]}. </span><b>${r[1]}</b></td><td data-l="Affichage">${r[2]}</td><td data-l="Ce qu'on écrit">${r[3]}</td><td data-l="Ce qu'on n'écrit pas">${r[4]}</td></tr>`).join("")}</tbody></table></div>
+        <div class="card"><h3>Règles valables pour toutes les rubriques</h3><ul class="rules">${RULES.map(r => `<li>${r}</li>`).join("")}</ul></div>`, ok: () => "" },
+
+      { ph: 0, html: () => head("3. Exemple : cardiologie", "Patient fictif. Comparez le résumé au dossier source.") + CASE + CASE_NOTE, ok: () => "" },
+
+      { ph: 1, html: () => head("Évaluation de l'exemple", "Comparez le résumé fixe au dossier source, puis répondez.") + CASE + CASE_NOTE + `<div style="height:16px"></div>` +
+        Q(1, "Une information est-elle fausse ?", yn("q1") + area("q1t", "Laquelle ?")) +
+        Q(2, "Manque-t-il une information importante ?", yn("q2") + area("q2t", "Laquelle ?")) +
+        Q(3, "Utilité comme premier coup d'œil", opt("q3", [1, 2, 3, 4, 5].map(n => [n, n]), false, "r5") + `<div class="scale"><span>1 = inutile</span><span>5 = très utile</span></div>`) +
+        Q(4, "Lisible en moins de 30 secondes ?", yn("q4")) +
+        Q(5, "Longueur du résumé", opt("q5", [["trop long", "Trop long"], ["correcte", "Correcte"], ["trop court", "Trop court"]], false, "stack")),
+        ok: () => ["q1", "q2", "q3", "q4", "q5"].every(k => S.d[k]) ? "" : "Répondez aux questions 1 à 5 pour continuer." },
+
+      { ph: 1, html: () => head("Les indications des médicaments", "Les indications entre parenthèses viennent de la table de correspondance, sauf « remplace le ramipril ». Sont-elles correctes ?") +
+        `<div class="q"><h3><b>9</b><span>Jugez chaque indication</span></h3>${IND.map(([n, i, s], x) =>
+          `<div class="ind"><div><b>${n}</b> → ${i}<br><small>${s}</small></div>${opt("q9_" + x, [["correcte", "Correcte"], ["incorrecte", "Incorrecte"], ["a ne pas afficher", "À ne pas afficher"]], false, "stack")}</div>`).join("")}
+          ${area("q9t", "Remarque sur les indications (facultatif)")}</div>`,
+        ok: () => ["q9_0", "q9_1", "q9_2"].every(k => S.d[k])
+          ? ""
+          : "Jugez les trois indications des médicaments pour continuer." },
+
+      { ph: 1, html: () => head("Questions générales", "Le résumé compte 6 blocs : bandeau allergie, aperçu, problèmes actifs, antécédents, traitements actifs, résultats importants.") +
+        Q(6, "L'ordre des 6 blocs vous convient-il ?", yn("q6") + area("q6t", "Que changeriez-vous ?")) +
+        Q(7, "Voulez-vous voir les médicaments arrêtés et le suivi ?", opt("q7", [["arretes", "Médicaments arrêtés"], ["suivi", "Suivi (contrôle, consultation)"], ["aucun", "Aucun des deux"]], true, "stack") + area("q7t", "Un bloc est-il inutile, ou en manque-t-il un ?"), "Pour rester court, nous les avons retirés du résumé. Plusieurs choix possibles.") +
+        Q(8, "Autre remarque ?", area("q8t", "Information manquante, correction, ou point à supprimer")) +
+        Q(10, "Les règles d'affichage vous conviennent-elles ?", yn("q10") + area("q10t", "Que changeriez-vous ?"), "3 problèmes, 3 antécédents, 5 traitements, 3 résultats au maximum, puis « et N autres ». Les rubriques vides sont masquées.") +
+        Q(11, "Une information importante manque-t-elle dans ce que le système extrait ?", area("q11", "Imagerie, symptômes, suivi, autre… Que faut-il ajouter ?")),
+        ok: () => "" },
+
+      { ph: 2, html: () => `<div class="done" style="max-width:640px">
+        <div class="presentation-icon">${ico('<path d="M20 6L9 17l-5-5"/>')}</div>
+        <h1 class="hero-title">Merci pour votre contribution !</h1>
+        <h2 class="hero-subtitle">Vous aidez Mujez à devenir un outil de confiance.</h2>
+        <p class="hero-desc" style="margin-bottom:28px">${
+          S.localOnly
+            ? "Vos réponses ont été conservées sur cet appareil, mais elles n'ont pas été envoyées à l'équipe. L'envoi en ligne n'est pas encore configuré."
+            : "Vos réponses ont bien été envoyées. Chaque remarque, chaque correction et chaque idée nous rapprochent d'un résumé de dossier médical plus fiable, plus clair et utile dès le premier coup d'œil."
+        }</p>
+        <div class="brief" style="text-align:left">
+          <div class="card"><div class="ic">${ico('<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/>')}</div><p><b>Des résumés plus justes.</b> Vos corrections nous montrent ce qui est faux ou manquant, pour que chaque information reste fidèle au dossier.</p></div>
+          <div class="card"><div class="ic">${ico('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>')}</div><p><b>Du temps pour les patients.</b> Un résumé lisible en moins de 30 secondes, c'est plus de temps pour ce qui compte vraiment : soigner.</p></div>
+          <div class="card"><div class="ic">${ico('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')}</div><p><b>Une confiance construite avec vous.</b> Chaque information reste reliée à la phrase exacte du dossier : le médecin garde toujours le dernier mot.</p></div>
+        </div>
+        <p class="hero-desc" style="margin:28px 0 20px;font-weight:600;color:var(--teal)">Mujez se construit avec celles et ceux qui soignent. Merci d'en faire partie.</p>
+        <a class="btn-link" href="https://mujez-prototype-show.vercel.app/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 26px;border:1.5px solid var(--teal);border-radius:99px">Découvrir le prototype</a>
+      </div>`, ok: () => "" }
+    ];
+    const LAST = pages.length - 1, SUBMIT = LAST - 1;
+    const NAMES = ["Intro", "En bref", "Extraction", "Format", "Exemple", "Évaluation", "Indications", "Questions", "Merci"];
+    $("#pct").insertAdjacentHTML("beforebegin", NAMES.map((n, i) =>
+      `<div class="step-item"><div class="step-circle">${i + 1}</div><div class="step-label">${n}</div></div>`).join(""));
+
+    function collect() {
+      document.querySelectorAll("[data-k]").forEach(el => {
+        const k = el.dataset.k;
+        if (el.type === "radio") { if (el.checked) S.d[k] = el.value; }
+        else if (el.type === "checkbox") S.d[k] = [...document.querySelectorAll(`input[name="${k}"]:checked`)].map(x => x.value);
+        else S.d[k] = el.value;
+      });
+      save();
+    }
+    function restore() {
+      document.querySelectorAll("[data-k]").forEach(el => {
+        const v = S.d[el.dataset.k];
+        if (el.type === "radio") el.checked = String(v) === el.value;
+        else if (el.type === "checkbox") el.checked = (v || []).includes(el.value);
+        else el.value = v || "";
+      });
+    }
+    function render() {
+      const p = pages[S.step];
+      $("#view").innerHTML = p.html(); restore();
+      const pct = Math.round((S.step + 1) / pages.length * 100);
+      $("#mlbl").textContent = NAMES[S.step] + " · " + (S.step + 1) + "/" + pages.length; $("#mpct").textContent = pct + "%"; $("#mbar").style.width = pct + "%";
+      $("#fill").style.width = (S.step / LAST * 100) + "%"; $("#pct").textContent = pct + "%";
+      document.querySelectorAll(".step-item").forEach((el, i) => { el.classList.toggle("active", i === S.step); el.classList.toggle("done", i < S.step); });
+      $("#back").style.visibility = S.step > 0 && S.step < LAST ? "visible" : "hidden";
+      $(".nav-bar").style.display = S.step === LAST ? "none" : "";
+      $("#next").textContent = S.step === 0 ? "Commencer →" : S.step === SUBMIT ? "Envoyer mes réponses" : "Continuer →";
+      $("#msg").textContent = ""; scrollTo(0, 0);
+    }
+    async function submit() {
+      // One database column per questionnaire answer.
+      // Keep comments in separate columns so they are easy to read and filter.
+      const row = {
+        q1_has_inaccuracy: S.d.q1 || null,
+        q1_inaccuracy_details: S.d.q1t || null,
+
+        q2_missing_information: S.d.q2 || null,
+        q2_missing_information_details: S.d.q2t || null,
+
+        q3_first_glance_usefulness: S.d.q3 ? Number(S.d.q3) : null,
+        q4_readable_under_30_seconds: S.d.q4 || null,
+        q5_summary_length: S.d.q5 || null,
+
+        q9_entresto_indication: S.d.q9_0 || null,
+        q9_apixaban_indication: S.d.q9_1 || null,
+        q9_metformin_indication: S.d.q9_2 || null,
+        q9_indications_comment: S.d.q9t || null,
+
+        q6_section_order_suitable: S.d.q6 || null,
+        q6_section_order_comment: S.d.q6t || null,
+
+        q7_requested_sections: Array.isArray(S.d.q7) ? S.d.q7 : [],
+        q7_requested_sections_comment: S.d.q7t || null,
+
+        q8_other_comment: S.d.q8t || null,
+
+        q10_display_rules_suitable: S.d.q10 || null,
+        q10_display_rules_comment: S.d.q10t || null,
+
+        q11_missing_extraction_information: S.d.q11 || null,
+
+        meta: {
+          browser_language: navigator.language,
+          questionnaire_version: 4
+        }
+      };
+
+      if (
+        !CFG.URL ||
+        !CFG.KEY ||
+        CFG.URL.includes("YOUR_PROJECT_ID") ||
+        CFG.KEY.includes("YOUR_SUPABASE")
+      ) {
+        throw new Error("Supabase n'est pas encore configuré. Ajoutez l'URL du projet et la clé publique dans le bloc CFG.");
+      }
+
+      const r = await fetch(`${CFG.URL}/rest/v1/${CFG.TABLE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: CFG.KEY,
+          Authorization: "Bearer " + CFG.KEY,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(row)
+      });
+
+      if (!r.ok) {
+        let detail = "";
+        try {
+          const body = await r.json();
+          detail = body.message || body.details || body.hint || "";
+        } catch (e) {}
+        console.error("Supabase insert failed:", r.status, detail);
+        throw new Error(detail
+          ? `Échec de l'enregistrement (${r.status}) : ${detail}`
+          : `Échec de l'enregistrement (${r.status}). Vérifiez la table et les règles RLS.`);
+      }
+    }
+    $("#back").onclick = () => { collect(); S.step--; render(); };
+    $("#next").onclick = async () => {
+      collect();
+      const e = pages[S.step].ok();
+      if (e) { $("#msg").textContent = e; return; }
+      if (S.step === SUBMIT) {
+        const b = $("#next"); b.disabled = true; b.textContent = "Envoi…";
+        try {
+          await submit();
+          S.step = LAST;
+          try { localStorage.removeItem("mujez_eval"); } catch (x) {}
+          render();
+        }
+        catch (x) { $("#msg").textContent = x.message; b.textContent = "Envoyer mes réponses"; }
+        b.disabled = false; return;
+      }
+      S.step++;
+      if (!save()) {
+        S.step--;
+        $("#msg").textContent = "Impossible de sauvegarder votre progression sur cet appareil. Vérifiez les paramètres de stockage.";
+        return;
+      }
+      render();
+    };
+    if (!Number.isInteger(S.step) || S.step < 0 || S.step >= LAST) S.step = 0;
+    if (!S.d || typeof S.d !== "object" || Array.isArray(S.d)) S.d = {};
+    render();
+  </script>
+</body>
+</html>
